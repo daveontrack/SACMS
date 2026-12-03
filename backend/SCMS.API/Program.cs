@@ -64,8 +64,32 @@ else
     connectionString = $"Host={host};Port={port};Database={dbName};Username={user};Password={pass};SSL Mode=Require;Trust Server Certificate=true";
 }
 
+// Fail fast in non-development environments when required secrets are missing
+if (!builder.Environment.IsDevelopment())
+{
+    var missing = new List<string>();
+    if (string.IsNullOrWhiteSpace(host) && string.IsNullOrWhiteSpace(overrideConn)) missing.Add("SUPABASE_DB_HOST or CONNECTION_STRING");
+    if (string.IsNullOrWhiteSpace(user) && string.IsNullOrWhiteSpace(overrideConn)) missing.Add("SUPABASE_DB_USERNAME or CONNECTION_STRING");
+    if (string.IsNullOrWhiteSpace(pass) && string.IsNullOrWhiteSpace(overrideConn)) missing.Add("SUPABASE_DB_PASSWORD or CONNECTION_STRING");
+    if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("JWT_SECRET")) && string.IsNullOrWhiteSpace(builder.Configuration["Jwt:Key"])) missing.Add("JWT_SECRET");
+    if (missing.Count > 0)
+        throw new InvalidOperationException($"Missing required configuration: {string.Join(", ", missing)}");
+}
+
+if (!builder.Environment.IsDevelopment())
+{
+    var devKey = "super-secret-dev-key-change-me-please-32chars!!";
+    var configuredKey = Environment.GetEnvironmentVariable("JWT_SECRET") ?? builder.Configuration["Jwt:Key"] ?? devKey;
+    if (configuredKey == devKey || Encoding.UTF8.GetByteCount(configuredKey) < 32)
+        throw new InvalidOperationException("JWT_SECRET must be set to a non-default value of at least 32 bytes outside Development.");
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseNpgsql(connectionString, npgsql =>
+    {
+        npgsql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(10), errorCodesToAdd: null);
+        npgsql.CommandTimeout(30);
+    }));
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
 {
@@ -194,7 +218,9 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<GlobalExceptionMiddleware>();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseRateLimiter();
 app.UseStaticFiles();
 app.UseCors("Frontend");

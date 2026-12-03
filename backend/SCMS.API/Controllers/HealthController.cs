@@ -14,6 +14,9 @@ public class HealthController : ControllerBase
     [HttpGet("health")]
     public IActionResult Get() => Ok(new { status = "Healthy", timestamp = DateTime.UtcNow });
 
+    [HttpGet("health/live")]
+    public IActionResult Live() => Ok(new { status = "Healthy", timestamp = DateTime.UtcNow });
+
     [HttpGet("health/ready")]
     public async Task<IActionResult> Ready()
     {
@@ -23,9 +26,9 @@ public class HealthController : ControllerBase
             if (!canConnect) return StatusCode(503, new { status = "Unhealthy", database = "Unavailable", timestamp = DateTime.UtcNow });
             return Ok(new { status = "Healthy", database = "Available", timestamp = DateTime.UtcNow });
         }
-        catch (Exception ex)
+        catch
         {
-            return StatusCode(503, new { status = "Unhealthy", database = "Unavailable", error = ex.GetType().Name, timestamp = DateTime.UtcNow });
+            return StatusCode(503, new { status = "Unhealthy", database = "Unavailable", timestamp = DateTime.UtcNow });
         }
     }
 }
