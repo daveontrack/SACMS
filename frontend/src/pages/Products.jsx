@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { Card, CardContent } from '../components/ui/Card';
@@ -103,7 +104,7 @@ export default function Products() {
             {items.map(p => (
               <tr key={p.id} className="border-t">
                 <td className="p-3">{p.imageUrl ? <img src={p.imageUrl} alt={p.name} className="w-10 h-10 object-cover rounded" /> : '-'}</td>
-                <td className="p-3">{p.name}</td>
+                <td className="p-3"><Link to={`/products/${p.id}`} className="text-[#2E7D32] underline">{p.name}</Link></td>
                 <td className="p-3">{p.sku}</td>
                 <td className="p-3">{p.categoryName}</td>
                 <td className="p-3">{p.sellingPrice}</td>

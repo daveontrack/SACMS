@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { Card, CardContent } from '../components/ui/Card';
@@ -30,7 +31,7 @@ export default function Users() {
           <thead className="bg-gray-50"><tr><th className="text-left p-3">Name</th><th className="text-left p-3">Email</th><th className="text-left p-3">Roles</th><th className="text-left p-3">Active</th><th className="p-3"></th></tr></thead>
           <tbody>{items.map(u => (
             <tr key={u.id} className="border-t">
-              <td className="p-3">{u.fullName}</td><td className="p-3">{u.email}</td><td className="p-3">{u.roles?.join(', ')}</td><td className="p-3">{u.isActive ? 'Yes' : 'No'}</td>
+              <td className="p-3"><Link to={`/users/${u.id}`} className="text-[#2E7D32] underline">{u.fullName}</Link></td><td className="p-3">{u.email}</td><td className="p-3">{u.roles?.join(', ')}</td><td className="p-3">{u.isActive ? 'Yes' : 'No'}</td>
               <td className="p-3"><Button variant="danger" onClick={() => del.mutate(u.id)}>Deactivate</Button></td>
             </tr>
           ))}</tbody>

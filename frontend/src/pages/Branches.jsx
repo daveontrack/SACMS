@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { Card, CardContent } from '../components/ui/Card';
@@ -77,6 +78,7 @@ export default function Branches() {
               <td className="p-3">{b.name}</td><td className="p-3">{b.code}</td><td className="p-3">{b.region}</td><td className="p-3">{b.isMainBranch?'*':''}</td>
               <td className="p-3">{b.isActive?'Yes':'No'}</td>
               <td className="p-3 flex gap-2 flex-wrap">
+                <Link to={`/branches/${b.id}`} className="text-[#2E7D32] underline">Open</Link>
                 <Button onClick={() => setDetail(b)}>Details</Button>
                 <Button onClick={() => setEditing(b)}>Edit</Button>
                 {!b.isMainBranch && <Button onClick={() => setMain.mutate(b.id)}>Set Main</Button>}

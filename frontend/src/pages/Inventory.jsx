@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { Card, CardContent } from '../components/ui/Card';
@@ -24,7 +25,14 @@ export default function Inventory() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-2xl font-bold text-[#173D2A]">Inventory</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-2xl font-bold text-[#173D2A]">Inventory</h2>
+        <div className="flex gap-3 text-sm">
+          <Link to="/inventory/low-stock" className="text-[#2E7D32] underline">Low stock</Link>
+          <Link to="/inventory/transactions" className="text-[#2E7D32] underline">Transactions</Link>
+          <Link to="/inventory/valuation" className="text-[#2E7D32] underline">Valuation</Link>
+        </div>
+      </div>
       <Card><CardContent>
         <h3 className="font-semibold mb-2">Stock Adjustment</h3>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">

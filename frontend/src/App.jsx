@@ -35,6 +35,14 @@ import CustomerDetails from './pages/CustomerDetails';
 import SupplierDetails from './pages/SupplierDetails';
 import PurchaseDetails from './pages/PurchaseDetails';
 import SalesInvoice from './pages/SalesInvoice';
+import SaleDetails from './pages/SaleDetails';
+import ProductDetails from './pages/ProductDetails';
+import BranchDetails from './pages/BranchDetails';
+import ExpenseDetails from './pages/ExpenseDetails';
+import UserDetails from './pages/UserDetails';
+import LowStock from './pages/LowStock';
+import InventoryTransactions from './pages/InventoryTransactions';
+import InventoryValuation from './pages/InventoryValuation';
 
 const qc = new QueryClient();
 
@@ -55,18 +63,24 @@ export default function App() {
                 <Route path="/customers" element={<Customers />} />
                 <Route path="/customers/:id" element={<CustomerDetails />} />
                 <Route path="/products" element={<Products />} />
+                <Route path="/products/:id" element={<ProductDetails />} />
                 <Route path="/categories" element={<Categories />} />
                 <Route path="/brands" element={<Brands />} />
                 <Route path="/suppliers" element={<Suppliers />} />
                 <Route path="/suppliers/:id" element={<SupplierDetails />} />
                 <Route path="/inventory" element={<Inventory />} />
+                <Route path="/inventory/low-stock" element={<LowStock />} />
+                <Route path="/inventory/transactions" element={<InventoryTransactions />} />
+                <Route path="/inventory/valuation" element={<InventoryValuation />} />
                 <Route path="/purchases" element={<Purchases />} />
                 <Route path="/purchases/:id" element={<PurchaseDetails />} />
                 <Route path="/sales" element={<Sales />} />
                 <Route path="/sales/:id/invoice" element={<SalesInvoice />} />
+                <Route path="/sales/:id" element={<SaleDetails />} />
                 <Route path="/pos" element={<POS />} />
                 <Route path="/payments" element={<Payments />} />
                 <Route path="/expenses" element={<Expenses />} />
+                <Route path="/expenses/:id" element={<ExpenseDetails />} />
                 <Route path="/returns" element={<Returns />} />
                 <Route path="/reports" element={<Reports />} />
                 <Route path="/notifications" element={<Notifications />} />
@@ -75,9 +89,13 @@ export default function App() {
                 <Route path="/users" element={<ProtectedRoute roles={['SuperAdmin']} />}>
                   <Route index element={<Users />} />
                 </Route>
+                <Route path="/users/:id" element={<ProtectedRoute roles={['SuperAdmin']} />}>
+                  <Route index element={<UserDetails />} />
+                </Route>
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/business" element={<Business />} />
                 <Route path="/branches" element={<Branches />} />
+                <Route path="/branches/:id" element={<BranchDetails />} />
                 <Route path="/change-password" element={<ChangePassword />} />
               </Route>
             </Route>

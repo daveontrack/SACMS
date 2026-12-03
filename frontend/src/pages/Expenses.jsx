@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { Card, CardContent } from '../components/ui/Card';
@@ -63,7 +64,7 @@ export default function Expenses() {
           <thead className="bg-gray-50"><tr><th className="text-left p-3">Number</th><th className="text-left p-3">Title</th><th className="text-left p-3">Category</th><th className="text-left p-3">Amount</th><th className="text-left p-3">Paid</th><th className="text-left p-3">Status</th><th className="text-left p-3">Receipt</th><th className="text-left p-3">Actions</th></tr></thead>
           <tbody>{items.map(e => (
             <tr key={e.id} className="border-t">
-              <td className="p-3">{e.expenseNumber}</td>
+              <td className="p-3"><Link to={`/expenses/${e.id}`} className="text-[#2E7D32] underline">{e.expenseNumber}</Link></td>
               <td className="p-3">{e.title}</td>
               <td className="p-3">{e.category}</td>
               <td className="p-3">{e.amount}</td>
