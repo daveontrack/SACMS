@@ -24,6 +24,14 @@ export function AuthProvider({ children }) {
     return r.data;
   };
 
+  const registerBusiness = async (payload) => {
+    const r = await api.post('/auth/register-business', payload);
+    localStorage.setItem('accessToken', r.data.accessToken);
+    localStorage.setItem('user', JSON.stringify(r.data.user));
+    setUser(r.data.user);
+    return r.data;
+  };
+
   const logout = async () => {
     try { await api.post('/auth/logout', {}); } catch (e) {}
     localStorage.removeItem('accessToken');
@@ -34,7 +42,7 @@ export function AuthProvider({ children }) {
   const hasRole = (...roles) => user?.roles?.some(r => roles.includes(r)) ?? false;
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, hasRole }}>
+    <AuthContext.Provider value={{ user, loading, login, registerBusiness, logout, hasRole }}>
       {children}
     </AuthContext.Provider>
   );

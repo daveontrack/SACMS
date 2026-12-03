@@ -14,6 +14,17 @@ public class RegisterRequest
     public string? Role { get; set; }
 }
 
+public class RegisterBusinessRequest
+{
+    public string FullName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+    public string BusinessName { get; set; } = string.Empty;
+    public string? Phone { get; set; }
+    public string? Region { get; set; }
+    public string? Address { get; set; }
+}
+
 public class AuthResponse
 {
     public string AccessToken { get; set; } = string.Empty;

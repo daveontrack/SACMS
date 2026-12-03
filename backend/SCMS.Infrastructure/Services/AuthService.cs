@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using SCMS.Application.DTOs.Auth;
 using SCMS.Domain.Entities;
+using SCMS.Domain.Enums;
 using SCMS.Application.Interfaces;
 using SCMS.Infrastructure.Identity;
 using System.IdentityModel.Tokens.Jwt;
@@ -63,6 +64,64 @@ public class AuthService : IAuthService
         if (!result.Succeeded) throw new InvalidOperationException(string.Join("; ", result.Errors.Select(e => e.Description)));
         var role = string.IsNullOrWhiteSpace(request.Role) ? "Salesperson" : request.Role;
         await _userManager.AddToRoleAsync(user, role);
+        return await GenerateAuthResponse(user);
+    }
+
+    public async Task<AuthResponse> RegisterBusinessAsync(RegisterBusinessRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.BusinessName)) throw new InvalidOperationException("Business name is required");
+        if (string.IsNullOrWhiteSpace(request.FullName)) throw new InvalidOperationException("Full name is required");
+        if (string.IsNullOrWhiteSpace(request.Email)) throw new InvalidOperationException("Email is required");
+
+        var existing = await _userManager.FindByEmailAsync(request.Email);
+        if (existing != null) throw new InvalidOperationException("Email already in use");
+
+        var profile = new BusinessProfile
+        {
+            LegalName = request.BusinessName.Trim(),
+            DisplayName = request.BusinessName.Trim(),
+            Email = request.Email,
+            Phone = request.Phone,
+            Region = request.Region,
+            Address = request.Address,
+            IsActive = true
+        };
+        _db.BusinessProfiles.Add(profile);
+        await _db.SaveChangesAsync();
+
+        // Role is fixed server-side; the client cannot choose a role here.
+        var user = new ApplicationUser
+        {
+            UserName = request.Email,
+            Email = request.Email,
+            FullName = request.FullName,
+            EmailConfirmed = true,
+            BusinessProfileId = profile.Id
+        };
+        var result = await _userManager.CreateAsync(user, request.Password);
+        if (!result.Succeeded)
+        {
+            _db.BusinessProfiles.Remove(profile);
+            await _db.SaveChangesAsync();
+            throw new InvalidOperationException(string.Join("; ", result.Errors.Select(e => e.Description)));
+        }
+        await _userManager.AddToRoleAsync(user, "BusinessOwner");
+
+        _db.Branches.Add(new Branch
+        {
+            BusinessProfileId = profile.Id,
+            Name = request.BusinessName.Trim() + " Main",
+            Code = "MAIN",
+            Phone = request.Phone,
+            Region = request.Region,
+            Address = request.Address,
+            IsMainBranch = true,
+            IsActive = true,
+            Status = BranchStatus.Active
+        });
+        await _db.SaveChangesAsync();
+
+        await WriteAuditAsync(user.Id, "BusinessRegistered", profile.Id.ToString());
         return await GenerateAuthResponse(user);
     }
 

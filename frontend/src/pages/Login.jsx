@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
@@ -44,6 +44,9 @@ export default function Login() {
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
+        <p className="text-sm text-center text-gray-500 mt-4">
+          New business? <Link to="/register" className="text-[#2E7D32] underline">Create an account</Link>
+        </p>
       </div>
     </div>
   );

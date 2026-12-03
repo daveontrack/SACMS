@@ -36,10 +36,24 @@ public class AuthController : ControllerBase
         return Ok(await _auth.GetMeAsync(userId));
     }
 
+    [Authorize(Roles = "SuperAdmin")]
     [HttpPost("register")]
     public async Task<IActionResult> Register([FromBody] RegisterRequest r)
     {
         try { return Ok(await _auth.RegisterAsync(r)); }
+        catch (Exception e) { return BadRequest(new { message = e.Message }); }
+    }
+
+    [EnableRateLimiting("login")]
+    [HttpPost("register-business")]
+    public async Task<IActionResult> RegisterBusiness([FromBody] RegisterBusinessRequest r)
+    {
+        try
+        {
+            var resp = await _auth.RegisterBusinessAsync(r);
+            SetRefreshCookie(resp.RefreshToken);
+            return Ok(resp);
+        }
         catch (Exception e) { return BadRequest(new { message = e.Message }); }
     }
 
