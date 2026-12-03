@@ -27,12 +27,35 @@ public class UserService : IUserService
         var page = Math.Max(1, query.Page);
         var size = Math.Clamp(query.PageSize, 1, 100);
         var users = await q.OrderBy(u => u.FullName).Skip((page - 1) * size).Take(size).ToListAsync();
-        var items = new List<UserDto>();
-        foreach (var u in users)
+
+        // Load roles for the whole page in a single query. Calling GetRolesAsync per user
+        // cost one round-trip each, which made this endpoint take ~10s for a 50-user page.
+        var roleMap = new Dictionary<Guid, List<string>>();
+        if (users.Count > 0)
         {
-            var roles = await _userManager.GetRolesAsync(u);
-            items.Add(new UserDto { Id = u.Id, FullName = u.FullName, Email = u.Email ?? "", IsActive = u.IsActive, Roles = roles.ToList(), BusinessProfileId = u.BusinessProfileId, CreatedAt = u.CreatedAt });
+            var ctx = (AppDbContext)_db;
+            var userIds = users.Select(u => u.Id).ToList();
+            var userRoles = await (from ur in ctx.UserRoles
+                                   join r in ctx.Roles on ur.RoleId equals r.Id
+                                   where userIds.Contains(ur.UserId)
+                                   select new { ur.UserId, Name = r.Name! }).ToListAsync();
+            foreach (var ur in userRoles)
+            {
+                if (!roleMap.TryGetValue(ur.UserId, out var list)) roleMap[ur.UserId] = list = new List<string>();
+                list.Add(ur.Name);
+            }
         }
+
+        var items = users.Select(u => new UserDto
+        {
+            Id = u.Id,
+            FullName = u.FullName,
+            Email = u.Email ?? "",
+            IsActive = u.IsActive,
+            Roles = roleMap.TryGetValue(u.Id, out var roles) ? roles : new List<string>(),
+            BusinessProfileId = u.BusinessProfileId,
+            CreatedAt = u.CreatedAt
+        }).ToList();
         return new PagedResult<UserDto> { Items = items, TotalCount = total, Page = page, PageSize = size };
     }
 

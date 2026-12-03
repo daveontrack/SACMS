@@ -10,11 +10,20 @@ export default function Users() {
   const { data } = useQuery({ queryKey: ['users'], queryFn: async () => (await api.get('/users', { params: { pageSize: 50 } })).data });
   const [form, setForm] = useState({ fullName: '', email: '', password: '', role: 'Salesperson' });
   const create = useMutation({ mutationFn: (d) => api.post('/users', d), onSuccess: () => { qc.invalidateQueries({ queryKey: ['users'] }); } });
-  const del = useMutation({ mutationFn: (id) => api.delete(`/users/${id}`), onSuccess: () => qc.invalidateQueries({ queryKey: ['users'] }) });
+  const setStatus = useMutation({
+    mutationFn: ({ id, isActive }) => api.patch(`/users/${id}/status`, isActive),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['users'] }),
+  });
   const items = data?.items || [];
+  const error = create.error || setStatus.error;
   return (
     <div className="space-y-4">
       <h2 className="text-2xl font-bold text-[#173D2A]">Users</h2>
+      {error && (
+        <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          {error.response?.data?.message || 'Action failed. Please try again.'}
+        </div>
+      )}
       <Card><CardContent>
         <form onSubmit={e => { e.preventDefault(); create.mutate(form); }} className="grid grid-cols-1 md:grid-cols-5 gap-3">
           <input placeholder="Full Name" value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })} className="border rounded px-3 py-2" />
@@ -32,7 +41,14 @@ export default function Users() {
           <tbody>{items.map(u => (
             <tr key={u.id} className="border-t">
               <td className="p-3"><Link to={`/users/${u.id}`} className="text-[#2E7D32] underline">{u.fullName}</Link></td><td className="p-3">{u.email}</td><td className="p-3">{u.roles?.join(', ')}</td><td className="p-3">{u.isActive ? 'Yes' : 'No'}</td>
-              <td className="p-3"><Button variant="danger" onClick={() => del.mutate(u.id)}>Deactivate</Button></td>
+              <td className="p-3">
+                <Button
+                  variant={u.isActive ? 'danger' : 'primary'}
+                  disabled={setStatus.isPending}
+                  onClick={() => setStatus.mutate({ id: u.id, isActive: !u.isActive })}>
+                  {u.isActive ? 'Deactivate' : 'Activate'}
+                </Button>
+              </td>
             </tr>
           ))}</tbody>
         </table>
