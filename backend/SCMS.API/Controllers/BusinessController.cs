@@ -1,0 +1,65 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using SCMS.Application.DTOs.Business;
+using SCMS.Application.Interfaces;
+using SCMS.Infrastructure.Identity;
+
+namespace SCMS.API.Controllers;
+
+[ApiController]
+[Route("api/v1/business")]
+[Authorize]
+public class BusinessController : ControllerBase
+{
+    private readonly IBusinessService _svc;
+    private readonly UserManager<ApplicationUser> _users;
+    public BusinessController(IBusinessService svc, UserManager<ApplicationUser> users) { _svc = svc; _users = users; }
+
+    private Guid CurrentUserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private List<string> CurrentRoles => User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
+    private async Task<Guid?> CurrentBusinessIdAsync()
+    {
+        if (CurrentRoles.Contains("SuperAdmin")) return null;
+        var u = await _users.FindByIdAsync(CurrentUserId.ToString());
+        return u?.BusinessProfileId;
+    }
+
+    [HttpGet("profile")]
+    public async Task<IActionResult> GetProfile()
+    {
+        var p = await _svc.GetProfileAsync();
+        return p == null ? NotFound() : Ok(p);
+    }
+
+    [HttpPost("profile")]
+    [Authorize(Roles = "SuperAdmin,BusinessOwner")]
+    public async Task<IActionResult> CreateProfile([FromBody] UpsertBusinessProfileRequest r) => Ok(await _svc.UpsertProfileAsync(r));
+
+    [HttpPut("profile")]
+    [Authorize(Roles = "SuperAdmin,BusinessOwner")]
+    public async Task<IActionResult> UpdateProfile([FromBody] UpsertBusinessProfileRequest r) => Ok(await _svc.UpsertProfileAsync(r));
+
+    [HttpPost("profile/logo")]
+    [Authorize(Roles = "SuperAdmin,BusinessOwner")]
+    public async Task<IActionResult> UploadLogo(IFormFile file)
+    {
+        try { return Ok(new { url = await _svc.UploadLogoAsync(file.OpenReadStream(), file.FileName, file.ContentType, file.Length) }); }
+        catch (Exception e) { return BadRequest(new { message = e.Message }); }
+    }
+
+    [HttpGet("settings")]
+    public async Task<IActionResult> GetSettings() => Ok(await _svc.GetSettingsAsync(await CurrentBusinessIdAsync()));
+
+    [HttpPut("settings")]
+    [Authorize(Roles = "SuperAdmin,BusinessOwner")]
+    public async Task<IActionResult> UpdateSettings([FromBody] UpdateBusinessSettingsRequest r) => Ok(await _svc.UpdateSettingsAsync(r, await CurrentBusinessIdAsync()));
+
+    [HttpGet("invoice-settings")]
+    public async Task<IActionResult> GetInvoiceSettings() => Ok(await _svc.GetInvoiceSettingsAsync());
+
+    [HttpPut("invoice-settings")]
+    [Authorize(Roles = "SuperAdmin,BusinessOwner,Accountant")]
+    public async Task<IActionResult> UpdateInvoiceSettings([FromBody] UpdateInvoiceSettingsRequest r) => Ok(await _svc.UpdateInvoiceSettingsAsync(r));
+}

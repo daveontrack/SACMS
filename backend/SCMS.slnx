@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="SCMS.API/SCMS.API.csproj" />
+  <Project Path="SCMS.Application/SCMS.Application.csproj" />
+  <Project Path="SCMS.Domain/SCMS.Domain.csproj" />
+  <Project Path="SCMS.Infrastructure/SCMS.Infrastructure.csproj" />
+  <Project Path="SCMS.Tests/SCMS.Tests.csproj" />
+</Solution>

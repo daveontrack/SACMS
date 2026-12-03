@@ -1,0 +1,12 @@
+{
+  "app.title": "የኢትዮጵያ ሽያጭና ደንበኛ አስተዳደር",
+  "nav.dashboard": "ዳሽቦርድ",
+  "nav.customers": "ደንበኞች",
+  "nav.products": "ምርቶች",
+  "auth.login": "ግባ",
+  "auth.email": "ኢሜይል",
+  "auth.password": "የይለፍ ቃል",
+  "common.save": "አስቀምጥ",
+  "common.delete": "ሰርዝ",
+  "common.search": "ፈልግ"
+}

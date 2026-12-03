@@ -1,0 +1,12 @@
+{
+  "app.title": "Ethiopia SCMS",
+  "nav.dashboard": "Dashboard",
+  "nav.customers": "Customers",
+  "nav.products": "Products",
+  "auth.login": "Sign In",
+  "auth.email": "Email",
+  "auth.password": "Password",
+  "common.save": "Save",
+  "common.delete": "Delete",
+  "common.search": "Search"
+}
