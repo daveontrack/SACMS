@@ -30,6 +30,11 @@ import Business from './pages/Business';
 import Branches from './pages/Branches';
 import ChangePassword from './pages/ChangePassword';
 import NotFound from './pages/NotFound';
+import Unauthorized from './pages/Unauthorized';
+import CustomerDetails from './pages/CustomerDetails';
+import SupplierDetails from './pages/SupplierDetails';
+import PurchaseDetails from './pages/PurchaseDetails';
+import SalesInvoice from './pages/SalesInvoice';
 
 const qc = new QueryClient();
 
@@ -43,17 +48,22 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/unauthorized" element={<Unauthorized />} />
             <Route element={<ProtectedRoute />}>
               <Route element={<MainLayout />}>
                 <Route path="/" element={<Dashboard />} />
                 <Route path="/customers" element={<Customers />} />
+                <Route path="/customers/:id" element={<CustomerDetails />} />
                 <Route path="/products" element={<Products />} />
                 <Route path="/categories" element={<Categories />} />
                 <Route path="/brands" element={<Brands />} />
                 <Route path="/suppliers" element={<Suppliers />} />
+                <Route path="/suppliers/:id" element={<SupplierDetails />} />
                 <Route path="/inventory" element={<Inventory />} />
                 <Route path="/purchases" element={<Purchases />} />
+                <Route path="/purchases/:id" element={<PurchaseDetails />} />
                 <Route path="/sales" element={<Sales />} />
+                <Route path="/sales/:id/invoice" element={<SalesInvoice />} />
                 <Route path="/pos" element={<POS />} />
                 <Route path="/payments" element={<Payments />} />
                 <Route path="/expenses" element={<Expenses />} />

@@ -6,6 +6,6 @@ export default function ProtectedRoute({ roles }) {
   if (loading) return <div className="p-8 text-center">Loading...</div>;
   if (!user) return <Navigate to="/login" replace />;
   if (user.mustChangePassword && !window.location.pathname.startsWith('/change-password')) return <Navigate to="/change-password" replace />;
-  if (roles && !roles.some(r => user.roles?.includes(r))) return <Navigate to="/" replace />;
+  if (roles && !roles.some(r => user.roles?.includes(r))) return <Navigate to="/unauthorized" replace />;
   return <Outlet />;
 }

@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLang } from '../context/LanguageContext';
-import { LayoutDashboard, Users, Package, ShoppingCart, Truck, CreditCard, Receipt, BarChart3, Settings, LogOut, Menu, Bell } from 'lucide-react';
+import { LayoutDashboard, Users, Package, ShoppingCart, Truck, CreditCard, Receipt, BarChart3, Settings, LogOut, Menu, Bell, BookOpen, ClipboardList } from 'lucide-react';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '../services/api';
@@ -20,7 +20,10 @@ const navItems = [
   { to: '/payments', label: 'Payments', icon: CreditCard, roles: null },
   { to: '/expenses', label: 'Expenses', icon: CreditCard, roles: ['SuperAdmin','BusinessOwner','Manager','Accountant'] },
   { to: '/returns', label: 'Returns', icon: Receipt, roles: null },
+  { to: '/accounting', label: 'Accounting', icon: BookOpen, roles: ['SuperAdmin','BusinessOwner','Accountant'] },
   { to: '/reports', label: 'Reports', icon: BarChart3, roles: null },
+  { to: '/notifications', label: 'Notifications', icon: Bell, roles: null },
+  { to: '/audit-logs', label: 'Audit Logs', icon: ClipboardList, roles: ['SuperAdmin','BusinessOwner','Accountant','Manager'] },
   { to: '/users', label: 'Users', icon: Users, roles: ['SuperAdmin'] },
   { to: '/settings', label: 'Settings', icon: Settings, roles: ['SuperAdmin','BusinessOwner'] },
   { to: '/business', label: 'Business', icon: Settings, roles: ['SuperAdmin','BusinessOwner'] },

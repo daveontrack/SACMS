@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { Card, CardContent } from '../components/ui/Card';
@@ -127,6 +128,7 @@ export default function Suppliers() {
                 <td className="p-3">{s.availableCredit}</td>
                 <td className="p-3">{s.isActive?"Active":"Inactive"}</td>
                 <td className="p-3 flex gap-2">
+                  <Link to={`/suppliers/${s.id}`} className="text-[#2E7D32] underline">Open</Link>
                   <Button onClick={() => setDetail(s.id)}>Details</Button>
                   <Button onClick={() => toggleStatus.mutate({ id: s.id, active: !s.isActive })}>{s.isActive?"Deactivate":"Activate"}</Button>
                   <Button onClick={() => del.mutate(s.id)}>Delete</Button>

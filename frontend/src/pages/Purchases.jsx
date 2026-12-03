@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../services/api';
 import { Card, CardContent } from '../components/ui/Card';
@@ -87,7 +88,7 @@ export default function Purchases() {
           <thead className="bg-gray-50"><tr><th className="text-left p-3">Number</th><th className="text-left p-3">Supplier</th><th className="text-left p-3">Status</th><th className="text-left p-3">Total</th><th className="text-left p-3">Paid</th><th className="text-left p-3">Outstanding</th><th className="text-left p-3">Allocations</th><th className="text-left p-3">Date</th><th className="text-left p-3">Actions</th></tr></thead>
           <tbody>{purchaseList.map(p => (
             <tr key={p.id} className="border-t">
-              <td className="p-3">{p.purchaseNumber}</td><td className="p-3">{p.supplierName}</td><td className="p-3">{p.status}</td><td className="p-3">{p.totalAmount}</td><td className="p-3">{p.paidAmount ?? 0}</td><td className="p-3">{Math.max(0, (p.totalAmount ?? 0) - (p.paidAmount ?? 0))}</td><td className="p-3">{(p.allocations?.length ?? 0)}</td>              <td className="p-3">{new Date(p.purchaseDate).toLocaleDateString()}</td>
+              <td className="p-3"><Link className="underline" to={`/purchases/${p.id}`}>{p.purchaseNumber}</Link></td><td className="p-3">{p.supplierName}</td><td className="p-3">{p.status}</td><td className="p-3">{p.totalAmount}</td><td className="p-3">{p.paidAmount ?? 0}</td><td className="p-3">{Math.max(0, (p.totalAmount ?? 0) - (p.paidAmount ?? 0))}</td><td className="p-3">{(p.allocations?.length ?? 0)}</td>              <td className="p-3">{new Date(p.purchaseDate).toLocaleDateString()}</td>
               <td className="p-3 flex gap-1 flex-wrap">
                 {(p.status === 0 || p.status === 1) && <Button variant="secondary" onClick={() => approve.mutate(p.id)}>Approve</Button>}
                 {(p.status === 2 || p.status === 3) && <Button variant="secondary" onClick={() => { setReceivePurchase(p); setReceiveQtys({}); }}>Receive</Button>}
