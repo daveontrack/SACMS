@@ -84,10 +84,16 @@ export default function App() {
                 <Route path="/expenses" element={<Expenses />} />
                 <Route path="/expenses/:id" element={<ExpenseDetails />} />
                 <Route path="/returns" element={<Returns />} />
-                <Route path="/reports" element={<Reports />} />
+                <Route path="/reports" element={<ProtectedRoute roles={['SuperAdmin','BusinessOwner','Manager','SalesManager','Accountant']} />}>
+                  <Route index element={<Reports />} />
+                </Route>
                 <Route path="/notifications" element={<Notifications />} />
-                <Route path="/audit-logs" element={<AuditLogs />} />
-                <Route path="/accounting" element={<Accounting />} />
+                <Route path="/audit-logs" element={<ProtectedRoute roles={['SuperAdmin','BusinessOwner','Accountant','Manager']} />}>
+                  <Route index element={<AuditLogs />} />
+                </Route>
+                <Route path="/accounting" element={<ProtectedRoute roles={['SuperAdmin','BusinessOwner','Accountant']} />}>
+                  <Route index element={<Accounting />} />
+                </Route>
                 <Route path="/users" element={<ProtectedRoute roles={['SuperAdmin']} />}>
                   <Route index element={<Users />} />
                 </Route>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { homeForRoles } from '../lib/roles';
 
 export default function Login() {
   const { login } = useAuth();
@@ -16,7 +17,7 @@ export default function Login() {
     try {
       const data = await login(email, password);
       if (data?.user?.mustChangePassword) navigate('/change-password');
-      else navigate('/');
+      else navigate(homeForRoles(data?.user?.roles), { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');
     } finally { setLoading(false); }

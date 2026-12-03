@@ -21,7 +21,7 @@ const navItems = [
   { to: '/expenses', label: 'Expenses', icon: CreditCard, roles: ['SuperAdmin','BusinessOwner','Manager','Accountant'] },
   { to: '/returns', label: 'Returns', icon: Receipt, roles: null },
   { to: '/accounting', label: 'Accounting', icon: BookOpen, roles: ['SuperAdmin','BusinessOwner','Accountant'] },
-  { to: '/reports', label: 'Reports', icon: BarChart3, roles: null },
+  { to: '/reports', label: 'Reports', icon: BarChart3, roles: ['SuperAdmin','BusinessOwner','Manager','SalesManager','Accountant'] },
   { to: '/notifications', label: 'Notifications', icon: Bell, roles: null },
   { to: '/audit-logs', label: 'Audit Logs', icon: ClipboardList, roles: ['SuperAdmin','BusinessOwner','Accountant','Manager'] },
   { to: '/users', label: 'Users', icon: Users, roles: ['SuperAdmin'] },
