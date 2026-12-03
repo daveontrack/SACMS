@@ -10,7 +10,8 @@ namespace SCMS.Application.Services;
 public class PaymentService : IPaymentService
 {
     private readonly IApplicationDbContext _db;
-    public PaymentService(IApplicationDbContext db) { _db = db; }
+    private readonly IAuditService? _audit;
+    public PaymentService(IApplicationDbContext db, IAuditService? audit = null) { _db = db; _audit = audit; }
 
     public async Task<PagedResult<PaymentDto>> GetPagedAsync(PagedQuery query)
     {
@@ -107,6 +108,11 @@ public class PaymentService : IPaymentService
         }
 
         await _db.SaveChangesAsync();
+        if (_audit != null)
+        {
+            var action = p.Type == TransactionType.SupplierPayment ? "SupplierPaymentRecorded" : "CustomerPaymentReceived";
+            await _audit.LogAsync(userId, null, p.BranchId, action, "Payment", p.Id.ToString());
+        }
         return Map(p);
     }
 

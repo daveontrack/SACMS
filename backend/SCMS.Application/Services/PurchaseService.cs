@@ -10,7 +10,9 @@ namespace SCMS.Application.Services;
 public class PurchaseService : IPurchaseService
 {
     private readonly IApplicationDbContext _db;
-    public PurchaseService(IApplicationDbContext db) { _db = db; }
+    private readonly IAuditService? _audit;
+    private readonly IOutboxService? _outbox;
+    public PurchaseService(IApplicationDbContext db, IAuditService? audit = null, IOutboxService? outbox = null) { _db = db; _audit = audit; _outbox = outbox; }
 
     private static string GenNumber() => "PO-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
 
@@ -112,7 +114,11 @@ public class PurchaseService : IPurchaseService
         var allReceived = p.Items.All(i => i.ReceivedQuantity >= i.Quantity);
         var anyReceived = p.Items.Any(i => i.ReceivedQuantity > 0);
         p.Status = allReceived ? PurchaseStatus.Received : (anyReceived ? PurchaseStatus.PartiallyReceived : p.Status);
+        if (_outbox != null)
+            await _outbox.EnqueueAsync("PurchaseReceived", $"purchase-received-{p.Id}-{p.ReceivedDate:yyyyMMddHHmmss}", userId, "Purchase received", $"Purchase {p.PurchaseNumber}", p.BusinessProfileId, "Purchase", p.Id);
         await _db.SaveChangesAsync();
+        if (_audit != null)
+            await _audit.LogAsync(userId, p.BusinessProfileId, p.BranchId, "PurchaseReceived", "Purchase", p.Id.ToString());
         return (await GetByIdAsync(p.Id))!;
     }
 
@@ -124,7 +130,11 @@ public class PurchaseService : IPurchaseService
         p.ApprovedAt = DateTime.UtcNow;
         p.ApprovedById = userId;
         p.UpdatedAt = DateTime.UtcNow;
+        if (_outbox != null)
+            await _outbox.EnqueueAsync("PurchaseApproved", $"purchase-approved-{p.Id}", userId, "Purchase approved", $"Purchase {p.PurchaseNumber}", p.BusinessProfileId, "Purchase", p.Id);
         await _db.SaveChangesAsync();
+        if (_audit != null)
+            await _audit.LogAsync(userId, p.BusinessProfileId, p.BranchId, "PurchaseApproved", "Purchase", p.Id.ToString());
     }
 
     public async Task CancelAsync(Guid id, Guid? userId = null)
@@ -133,6 +143,8 @@ public class PurchaseService : IPurchaseService
         if (p.Status == PurchaseStatus.Received) throw new InvalidOperationException("Cannot cancel received purchase");
         p.Status = PurchaseStatus.Cancelled; p.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
+        if (_audit != null && userId.HasValue)
+            await _audit.LogAsync(userId, p.BusinessProfileId, p.BranchId, "PurchaseCancelled", "Purchase", p.Id.ToString());
     }
 
     private static PurchaseDto Map(Purchase p) => new()

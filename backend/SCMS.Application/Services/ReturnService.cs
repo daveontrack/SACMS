@@ -10,7 +10,9 @@ namespace SCMS.Application.Services;
 public class ReturnService : IReturnService
 {
     private readonly IApplicationDbContext _db;
-    public ReturnService(IApplicationDbContext db) { _db = db; }
+    private readonly IAuditService? _audit;
+    private readonly IOutboxService? _outbox;
+    public ReturnService(IApplicationDbContext db, IAuditService? audit = null, IOutboxService? outbox = null) { _db = db; _audit = audit; _outbox = outbox; }
 
     public async Task<PagedResult<ReturnDto>> GetPagedAsync(PagedQuery query, Guid? businessId = null)
     {
@@ -123,7 +125,11 @@ public class ReturnService : IReturnService
         ret.ApprovedById = userId;
         ret.ApprovedAt = DateTime.UtcNow;
         ret.UpdatedAt = DateTime.UtcNow;
+        if (_outbox != null)
+            await _outbox.EnqueueAsync("ReturnApproved", $"return-approved-{ret.Id}", userId, "Return approved", $"Return {ret.ReturnNumber}", ret.BusinessProfileId, "Return", ret.Id);
         await _db.SaveChangesAsync();
+        if (_audit != null)
+            await _audit.LogAsync(userId, ret.BusinessProfileId, ret.BranchId, "ReturnApproved", "Return", ret.Id.ToString());
         if (tx != null) await tx.CommitAsync();
         }
         catch (DbUpdateConcurrencyException) { if (tx != null) await tx.RollbackAsync(); throw new InvalidOperationException("Concurrency conflict"); }
@@ -136,7 +142,11 @@ public class ReturnService : IReturnService
         ret.Status = ReturnStatus.Rejected;
         ret.Notes = notes ?? ret.Notes;
         ret.UpdatedAt = DateTime.UtcNow;
+        if (_outbox != null)
+            await _outbox.EnqueueAsync("ReturnRejected", $"return-rejected-{ret.Id}", userId, "Return rejected", $"Return {ret.ReturnNumber}", ret.BusinessProfileId, "Return", ret.Id);
         await _db.SaveChangesAsync();
+        if (_audit != null)
+            await _audit.LogAsync(userId, ret.BusinessProfileId, ret.BranchId, "ReturnRejected", "Return", ret.Id.ToString());
     }
 
     public async Task ReceiveAsync(Guid id, List<ReceiveReturnItem> items, Guid userId)
@@ -171,7 +181,11 @@ public class ReturnService : IReturnService
         var allReceived = ret.Items.All(i => i.QuantityReceived >= i.Quantity);
         ret.Status = allReceived ? ReturnStatus.Completed : ReturnStatus.PartiallyProcessed;
         ret.UpdatedAt = DateTime.UtcNow;
+        if (_outbox != null)
+            await _outbox.EnqueueAsync("ReturnReceived", $"return-received-{ret.Id}-{ret.Status}", userId, "Return received", $"Return {ret.ReturnNumber}", ret.BusinessProfileId, "Return", ret.Id);
         await _db.SaveChangesAsync();
+        if (_audit != null)
+            await _audit.LogAsync(userId, ret.BusinessProfileId, ret.BranchId, "ReturnReceived", "Return", ret.Id.ToString());
         if (tx != null) await tx.CommitAsync();
         }
         catch (DbUpdateConcurrencyException) { if (tx != null) await tx.RollbackAsync(); throw new InvalidOperationException("Concurrency conflict"); }
@@ -210,7 +224,11 @@ public class ReturnService : IReturnService
         _db.Payments.Add(payment);
         ret.RefundedAmount += r.Amount;
         ret.RefundAmount = ret.RefundedAmount;
+        if (_outbox != null)
+            await _outbox.EnqueueAsync("RefundRecorded", $"refund-recorded-{payment.Id}", userId, "Refund recorded", $"Refund {payment.PaymentNumber}", ret.BusinessProfileId, "Return", ret.Id);
         await _db.SaveChangesAsync();
+        if (_audit != null)
+            await _audit.LogAsync(userId, ret.BusinessProfileId, ret.BranchId, "RefundRecorded", "Return", ret.Id.ToString());
         if (tx != null) await tx.CommitAsync();
         }
         catch (DbUpdateConcurrencyException) { if (tx != null) await tx.RollbackAsync(); throw new InvalidOperationException("Concurrency conflict"); }

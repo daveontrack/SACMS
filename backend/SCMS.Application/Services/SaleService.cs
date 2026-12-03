@@ -210,18 +210,16 @@ public class SaleService : ISaleService
             }
         }
 
+        // Enqueue the notification event in the same unit of work as the sale so it
+        // commits or rolls back atomically. No independent SaveChanges here.
+        if (_outbox != null)
+        {
+            await _outbox.EnqueueAsync("SaleCompleted", $"sale-completed-{sale.Id}-{salespersonId}", salespersonId, "Sale completed", $"Invoice {sale.InvoiceNumber}", businessId, "Sale", sale.Id);
+        }
         await _db.SaveChangesAsync();
         if (_audit != null)
         {
-            try { await _audit.LogAsync(salespersonId, businessId, r.BranchId, "SaleCompleted", "Sale", sale.Id.ToString()); } catch { }
-        }
-        if (_outbox != null)
-        {
-            try { await _outbox.EnqueueAsync("SaleCompleted", $"sale-completed-{sale.Id}-{salespersonId}", salespersonId, "Sale completed", $"Invoice {sale.InvoiceNumber}", businessId, "Sale", sale.Id); } catch { }
-        }
-        else if (_notif != null)
-        {
-            try { await _notif.CreateAsync(salespersonId, "Sale completed", $"Invoice {sale.InvoiceNumber}", "Sale", businessId, "Sale", sale.Id); } catch { }
+            await _audit.LogAsync(salespersonId, businessId, r.BranchId, "SaleCompleted", "Sale", sale.Id.ToString());
         }
         if (_acct != null)
         {
