@@ -40,6 +40,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
     public DbSet<BusinessProfile> BusinessProfiles => Set<BusinessProfile>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -188,6 +189,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid
         // Expense BusinessProfile
         builder.Entity<Expense>(e => e.HasOne(x => x.BusinessProfile).WithMany().HasForeignKey(x => x.BusinessProfileId).OnDelete(DeleteBehavior.SetNull));
         builder.Entity<Notification>(e => e.HasOne(x => x.BusinessProfile).WithMany().HasForeignKey(x => x.BusinessProfileId).OnDelete(DeleteBehavior.SetNull));
+        builder.Entity<OutboxMessage>(e => e.HasIndex(o => o.IdempotencyKey).IsUnique());
         // Accounting FKs
         builder.Entity<Account>(e => e.HasOne(x => x.BusinessProfile).WithMany().HasForeignKey(x => x.BusinessProfileId).OnDelete(DeleteBehavior.SetNull));
         builder.Entity<Account>(e => e.HasOne(x => x.ParentAccount).WithMany().HasForeignKey(x => x.ParentAccountId).OnDelete(DeleteBehavior.Restrict));

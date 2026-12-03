@@ -13,7 +13,8 @@ public class SaleService : ISaleService
     private readonly IAccountingService? _acct;
     private readonly INotificationService? _notif;
     private readonly IAuditService? _audit;
-    public SaleService(IApplicationDbContext db, IAccountingService? acct = null, INotificationService? notif = null, IAuditService? audit = null) { _db = db; _acct = acct; _notif = notif; _audit = audit; }
+    private readonly IOutboxService? _outbox;
+    public SaleService(IApplicationDbContext db, IAccountingService? acct = null, INotificationService? notif = null, IAuditService? audit = null, IOutboxService? outbox = null) { _db = db; _acct = acct; _notif = notif; _audit = audit; _outbox = outbox; }
 
     private static string GenInvoice() => "INV-" + DateTime.UtcNow.ToString("yyyyMMddHHmmssfff");
 
@@ -214,7 +215,11 @@ public class SaleService : ISaleService
         {
             try { await _audit.LogAsync(salespersonId, businessId, r.BranchId, "SaleCompleted", "Sale", sale.Id.ToString()); } catch { }
         }
-        if (_notif != null)
+        if (_outbox != null)
+        {
+            try { await _outbox.EnqueueAsync("SaleCompleted", $"sale-completed-{sale.Id}-{salespersonId}", salespersonId, "Sale completed", $"Invoice {sale.InvoiceNumber}", businessId, "Sale", sale.Id); } catch { }
+        }
+        else if (_notif != null)
         {
             try { await _notif.CreateAsync(salespersonId, "Sale completed", $"Invoice {sale.InvoiceNumber}", "Sale", businessId, "Sale", sale.Id); } catch { }
         }

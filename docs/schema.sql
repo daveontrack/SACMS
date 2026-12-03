@@ -1164,3 +1164,28 @@ VALUES ('20261203031458_AddAuditLogImmutabilityTrigger', '10.0.0');
 
 COMMIT;
 
+START TRANSACTION;
+CREATE TABLE "OutboxMessages" (
+    "Id" uuid NOT NULL,
+    "EventType" text NOT NULL,
+    "Payload" text NOT NULL,
+    "BusinessProfileId" uuid,
+    "RecipientUserId" uuid,
+    "Status" integer NOT NULL,
+    "RetryCount" integer NOT NULL,
+    "NextRetryAt" timestamp with time zone,
+    "Error" text,
+    "IdempotencyKey" text NOT NULL,
+    "CreatedAt" timestamp with time zone NOT NULL,
+    "UpdatedAt" timestamp with time zone NOT NULL,
+    "IsDeleted" boolean NOT NULL,
+    CONSTRAINT "PK_OutboxMessages" PRIMARY KEY ("Id")
+);
+
+CREATE UNIQUE INDEX "IX_OutboxMessages_IdempotencyKey" ON "OutboxMessages" ("IdempotencyKey");
+
+INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+VALUES ('20261203032422_AddNotificationOutbox', '10.0.0');
+
+COMMIT;
+
