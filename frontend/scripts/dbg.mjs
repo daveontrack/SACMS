@@ -1,0 +1,13 @@
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const page = await browser.newPage();
+const msgs = [];
+page.on('console', m => msgs.push(`${m.type()}: ${m.text()}`));
+page.on('pageerror', e => msgs.push(`PAGE ERROR: ${e.message}`));
+await page.goto('http://localhost:5173/login', { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(3000);
+console.log('URL:', page.url());
+console.log('CONTENT:', await page.content());
+console.log('MSGS:', msgs.slice(-20));
+await page.screenshot({ path: 'scripts/evidence/dbg-login.png', fullPage: true });
+await browser.close();

@@ -1,4 +1,5 @@
 using SCMS.Domain.Common;
+using SCMS.Domain.Enums;
 
 namespace SCMS.Domain.Entities;
 
@@ -32,4 +33,5 @@ public class BusinessProfile : BaseEntity
     public string? StreetOrBuilding { get; set; }
     public string? Description { get; set; }
     public bool IsActive { get; set; } = true;
+    public BusinessStatus Status { get; set; } = BusinessStatus.Active;
 }

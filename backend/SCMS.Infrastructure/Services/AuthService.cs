@@ -84,7 +84,10 @@ public class AuthService : IAuthService
             Phone = request.Phone,
             Region = request.Region,
             Address = request.Address,
-            IsActive = true
+            IsActive = true,
+            // Newly self-registered businesses start pending and are blocked until
+            // an administrator approves them. The client cannot influence this.
+            Status = BusinessStatus.Pending
         };
         _db.BusinessProfiles.Add(profile);
         await _db.SaveChangesAsync();
@@ -119,6 +122,27 @@ public class AuthService : IAuthService
             IsActive = true,
             Status = BranchStatus.Active
         });
+
+        // Seed a default chart of accounts so sales can post journals immediately.
+        var defaults = new[]
+        {
+            ("1000", "Cash", AccountType.Asset),
+            ("1100", "Bank", AccountType.Asset),
+            ("1200", "Accounts Receivable", AccountType.Asset),
+            ("1300", "Inventory", AccountType.Asset),
+            ("2000", "Accounts Payable", AccountType.Liability),
+            ("2100", "VAT Payable", AccountType.Liability),
+            ("3000", "Owner Capital", AccountType.Equity),
+            ("3100", "Retained Earnings", AccountType.Equity),
+            ("4000", "Sales Revenue", AccountType.Revenue),
+            ("5000", "Cost of Goods Sold", AccountType.Expense),
+            ("5100", "Rent", AccountType.Expense),
+            ("5200", "Salaries", AccountType.Expense),
+            ("5300", "Utilities", AccountType.Expense),
+        };
+        foreach (var (code, name, type) in defaults)
+            _db.Accounts.Add(new Account { BusinessProfileId = profile.Id, Code = code, Name = name, Type = type, IsActive = true });
+
         await _db.SaveChangesAsync();
 
         await WriteAuditAsync(user.Id, "BusinessRegistered", profile.Id.ToString());

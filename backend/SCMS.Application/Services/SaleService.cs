@@ -41,7 +41,10 @@ public class SaleService : ISaleService
         return s == null ? null : Map(s);
     }
 
-    public async Task<SaleDto> CheckoutAsync(CreateSaleRequest r, Guid salespersonId, Guid? businessId = null, bool discountAuthorized = false)
+    public Task<SaleDto> CheckoutAsync(CreateSaleRequest r, Guid salespersonId, Guid? businessId = null, bool discountAuthorized = false)
+        => _db.Database.CreateExecutionStrategy().ExecuteAsync(() => CheckoutInternalAsync(r, salespersonId, businessId, discountAuthorized));
+
+    private async Task<SaleDto> CheckoutInternalAsync(CreateSaleRequest r, Guid salespersonId, Guid? businessId, bool discountAuthorized)
     {
         if (r.Items == null || r.Items.Count == 0) throw new InvalidOperationException("Sale must have at least one item");
         Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;

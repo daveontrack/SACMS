@@ -226,6 +226,7 @@ app.UseStaticFiles();
 app.UseCors("Frontend");
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<PendingBusinessMiddleware>();
 app.MapControllers();
 
 app.Run();

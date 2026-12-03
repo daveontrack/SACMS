@@ -172,7 +172,7 @@ CREATE TABLE "Customers" (
     "Tin" text,
     "Region" text,
     "Zone" text,
-    "Woreda" text,
+    "worded" text,
     "Kebele" text,
     "City" text,
     "SubCity" text,
@@ -1084,108 +1084,6 @@ CREATE INDEX "IX_CashBankTransactions_CashBankAccountId" ON "CashBankTransaction
 
 INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
 VALUES ('20261203025902_AddCashBankTransactions', '10.0.0');
-
-COMMIT;
-
-START TRANSACTION;
-CREATE TABLE "Notifications" (
-    "Id" uuid NOT NULL,
-    "BusinessProfileId" uuid,
-    "RecipientUserId" uuid NOT NULL,
-    "Title" text NOT NULL,
-    "Message" text NOT NULL,
-    "Type" text NOT NULL,
-    "RelatedEntityType" text,
-    "RelatedEntityId" uuid,
-    "IsRead" boolean NOT NULL,
-    "ReadAt" timestamp with time zone,
-    "CreatedAt" timestamp with time zone NOT NULL,
-    "UpdatedAt" timestamp with time zone NOT NULL,
-    "IsDeleted" boolean NOT NULL,
-    CONSTRAINT "PK_Notifications" PRIMARY KEY ("Id"),
-    CONSTRAINT "FK_Notifications_BusinessProfiles_BusinessProfileId" FOREIGN KEY ("BusinessProfileId") REFERENCES "BusinessProfiles" ("Id") ON DELETE SET NULL
-);
-
-CREATE INDEX "IX_Notifications_BusinessProfileId" ON "Notifications" ("BusinessProfileId");
-
-INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-VALUES ('20261203030341_AddNotifications', '10.0.0');
-
-COMMIT;
-
-START TRANSACTION;
-ALTER TABLE "CashBankAccounts" ADD "AccountNumber" text;
-
-INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-VALUES ('20261203030659_AddCashBankAccountNumber', '10.0.0');
-
-COMMIT;
-
-START TRANSACTION;
-CREATE TABLE "CashBankReconciliations" (
-    "Id" uuid NOT NULL,
-    "CashBankAccountId" uuid NOT NULL,
-    "PeriodStart" timestamp with time zone NOT NULL,
-    "PeriodEnd" timestamp with time zone NOT NULL,
-    "StatementBalance" numeric(18,2) NOT NULL,
-    "BookBalance" numeric(18,2) NOT NULL,
-    "Difference" numeric(18,2) NOT NULL,
-    "IsFinalized" boolean NOT NULL,
-    "CreatedAt" timestamp with time zone NOT NULL,
-    "UpdatedAt" timestamp with time zone NOT NULL,
-    "IsDeleted" boolean NOT NULL,
-    CONSTRAINT "PK_CashBankReconciliations" PRIMARY KEY ("Id"),
-    CONSTRAINT "FK_CashBankReconciliations_CashBankAccounts_CashBankAccountId" FOREIGN KEY ("CashBankAccountId") REFERENCES "CashBankAccounts" ("Id") ON DELETE CASCADE
-);
-
-CREATE INDEX "IX_CashBankReconciliations_CashBankAccountId" ON "CashBankReconciliations" ("CashBankAccountId");
-
-INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-VALUES ('20261203030845_AddCashBankReconciliations', '10.0.0');
-
-COMMIT;
-
-START TRANSACTION;
-
-                CREATE OR REPLACE FUNCTION prevent_auditlog_update_delete()
-                RETURNS trigger AS $$
-                BEGIN
-                    RAISE EXCEPTION 'AuditLog records are immutable';
-                END;
-                $$ LANGUAGE plpgsql;
-                DROP TRIGGER IF EXISTS auditlog_immutable ON "AuditLogs";
-                CREATE TRIGGER auditlog_immutable
-                BEFORE UPDATE OR DELETE ON "AuditLogs"
-                FOR EACH ROW EXECUTE FUNCTION prevent_auditlog_update_delete();
-            
-
-INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-VALUES ('20261203031458_AddAuditLogImmutabilityTrigger', '10.0.0');
-
-COMMIT;
-
-START TRANSACTION;
-CREATE TABLE "OutboxMessages" (
-    "Id" uuid NOT NULL,
-    "EventType" text NOT NULL,
-    "Payload" text NOT NULL,
-    "BusinessProfileId" uuid,
-    "RecipientUserId" uuid,
-    "Status" integer NOT NULL,
-    "RetryCount" integer NOT NULL,
-    "NextRetryAt" timestamp with time zone,
-    "Error" text,
-    "IdempotencyKey" text NOT NULL,
-    "CreatedAt" timestamp with time zone NOT NULL,
-    "UpdatedAt" timestamp with time zone NOT NULL,
-    "IsDeleted" boolean NOT NULL,
-    CONSTRAINT "PK_OutboxMessages" PRIMARY KEY ("Id")
-);
-
-CREATE UNIQUE INDEX "IX_OutboxMessages_IdempotencyKey" ON "OutboxMessages" ("IdempotencyKey");
-
-INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
-VALUES ('20261203032422_AddNotificationOutbox', '10.0.0');
 
 COMMIT;
 

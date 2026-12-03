@@ -17,3 +17,4 @@ public enum RestockDecision { Restock, DoNotRestock, PendingInspection }
 public enum ExpenseCategory { Rent, Salary, Utilities, Transport, Marketing, Maintenance, Supplies, Other }
 public enum ExpenseStatus { Draft, Pending, Approved, Rejected, Paid, Cancelled }
 public enum BranchStatus { Active, Inactive }
+public enum BusinessStatus { Pending = 0, Active = 1, Rejected = 2 }

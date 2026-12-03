@@ -101,7 +101,10 @@ public class ReturnService : IReturnService
         return Map(loaded);
     }
 
-    public async Task ApproveAsync(Guid id, Guid userId)
+    public Task ApproveAsync(Guid id, Guid userId)
+        => _db.Database.CreateExecutionStrategy().ExecuteAsync(() => ApproveInternalAsync(id, userId));
+
+    private async Task ApproveInternalAsync(Guid id, Guid userId)
     {
         Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;
         try { tx = await _db.Database.BeginTransactionAsync(); } catch (InvalidOperationException) { }
@@ -149,7 +152,10 @@ public class ReturnService : IReturnService
             await _audit.LogAsync(userId, ret.BusinessProfileId, ret.BranchId, "ReturnRejected", "Return", ret.Id.ToString());
     }
 
-    public async Task ReceiveAsync(Guid id, List<ReceiveReturnItem> items, Guid userId)
+    public Task ReceiveAsync(Guid id, List<ReceiveReturnItem> items, Guid userId)
+        => _db.Database.CreateExecutionStrategy().ExecuteAsync(() => ReceiveInternalAsync(id, items, userId));
+
+    private async Task ReceiveInternalAsync(Guid id, List<ReceiveReturnItem> items, Guid userId)
     {
         Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;
         try { tx = await _db.Database.BeginTransactionAsync(); } catch (InvalidOperationException) { }
@@ -191,7 +197,10 @@ public class ReturnService : IReturnService
         catch (DbUpdateConcurrencyException) { if (tx != null) await tx.RollbackAsync(); throw new InvalidOperationException("Concurrency conflict"); }
     }
 
-    public async Task RefundAsync(Guid id, CreateRefundRequest r, Guid userId)
+    public Task RefundAsync(Guid id, CreateRefundRequest r, Guid userId)
+        => _db.Database.CreateExecutionStrategy().ExecuteAsync(() => RefundInternalAsync(id, r, userId));
+
+    private async Task RefundInternalAsync(Guid id, CreateRefundRequest r, Guid userId)
     {
         Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction? tx = null;
         try { tx = await _db.Database.BeginTransactionAsync(); } catch (InvalidOperationException) { }

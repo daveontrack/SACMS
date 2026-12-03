@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { homeForRoles } from '../lib/roles';
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = params.get('next');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -17,6 +19,7 @@ export default function Login() {
     try {
       const data = await login(email, password);
       if (data?.user?.mustChangePassword) navigate('/change-password');
+      else if (next && next.startsWith('/') && !next.startsWith('//')) navigate(next, { replace: true });
       else navigate(homeForRoles(data?.user?.roles), { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');

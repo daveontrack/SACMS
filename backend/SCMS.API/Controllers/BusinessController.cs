@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 using SCMS.Application.DTOs.Business;
 using SCMS.Application.Interfaces;
+using SCMS.Domain.Enums;
+using SCMS.Infrastructure.Data;
 using SCMS.Infrastructure.Identity;
 
 namespace SCMS.API.Controllers;
@@ -15,7 +18,8 @@ public class BusinessController : ControllerBase
 {
     private readonly IBusinessService _svc;
     private readonly UserManager<ApplicationUser> _users;
-    public BusinessController(IBusinessService svc, UserManager<ApplicationUser> users) { _svc = svc; _users = users; }
+    private readonly AppDbContext _db;
+    public BusinessController(IBusinessService svc, UserManager<ApplicationUser> users, AppDbContext db) { _svc = svc; _users = users; _db = db; }
 
     private Guid CurrentUserId => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     private List<string> CurrentRoles => User.FindAll(ClaimTypes.Role).Select(c => c.Value).ToList();
@@ -29,17 +33,17 @@ public class BusinessController : ControllerBase
     [HttpGet("profile")]
     public async Task<IActionResult> GetProfile()
     {
-        var p = await _svc.GetProfileAsync();
+        var p = await _svc.GetProfileAsync(await CurrentBusinessIdAsync());
         return p == null ? NotFound() : Ok(p);
     }
 
     [HttpPost("profile")]
     [Authorize(Roles = "SuperAdmin,BusinessOwner")]
-    public async Task<IActionResult> CreateProfile([FromBody] UpsertBusinessProfileRequest r) => Ok(await _svc.UpsertProfileAsync(r));
+    public async Task<IActionResult> CreateProfile([FromBody] UpsertBusinessProfileRequest r) => Ok(await _svc.UpsertProfileAsync(r, await CurrentBusinessIdAsync()));
 
     [HttpPut("profile")]
     [Authorize(Roles = "SuperAdmin,BusinessOwner")]
-    public async Task<IActionResult> UpdateProfile([FromBody] UpsertBusinessProfileRequest r) => Ok(await _svc.UpsertProfileAsync(r));
+    public async Task<IActionResult> UpdateProfile([FromBody] UpsertBusinessProfileRequest r) => Ok(await _svc.UpsertProfileAsync(r, await CurrentBusinessIdAsync()));
 
     [HttpPost("profile/logo")]
     [Authorize(Roles = "SuperAdmin,BusinessOwner")]
@@ -62,4 +66,20 @@ public class BusinessController : ControllerBase
     [HttpPut("invoice-settings")]
     [Authorize(Roles = "SuperAdmin,BusinessOwner,Accountant")]
     public async Task<IActionResult> UpdateInvoiceSettings([FromBody] UpdateInvoiceSettingsRequest r) => Ok(await _svc.UpdateInvoiceSettingsAsync(r));
+
+    [HttpPost("profile/{id:guid}/approve")]
+    [Authorize(Roles = "SuperAdmin")]
+    public async Task<IActionResult> ApproveBusiness(Guid id)
+    {
+        var profile = await _db.BusinessProfiles.FirstOrDefaultAsync(b => b.Id == id);
+        if (profile == null) return NotFound();
+        profile.Status = BusinessStatus.Active;
+        profile.IsActive = true;
+
+        var owner = await _db.Users.FirstOrDefaultAsync(u => u.BusinessProfileId == id);
+        if (owner != null) owner.IsActive = true;
+
+        await _db.SaveChangesAsync();
+        return Ok(new { id, status = profile.Status.ToString() });
+    }
 }

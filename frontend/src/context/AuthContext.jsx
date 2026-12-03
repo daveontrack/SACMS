@@ -8,12 +8,28 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('accessToken');
-    const stored = localStorage.getItem('user');
-    if (token && stored) {
-      try { setUser(JSON.parse(stored)); } catch (e) { localStorage.clear(); }
-    }
-    setLoading(false);
+    let cancelled = false;
+    const bootstrap = async () => {
+      const token = localStorage.getItem('accessToken');
+      if (!token) { if (!cancelled) setLoading(false); return; }
+      try {
+        // Always re-read the role from the backend; localStorage is only a cache.
+        const r = await api.get('/auth/me');
+        if (cancelled) return;
+        localStorage.setItem('user', JSON.stringify(r.data));
+        setUser(r.data);
+      } catch {
+        if (cancelled) return;
+        const stillHasToken = localStorage.getItem('accessToken');
+        const stored = localStorage.getItem('user');
+        if (!stillHasToken || !stored) { localStorage.removeItem('user'); setUser(null); }
+        else { try { setUser(JSON.parse(stored)); } catch { localStorage.clear(); setUser(null); } }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    bootstrap();
+    return () => { cancelled = true; };
   }, []);
 
   const login = async (email, password) => {

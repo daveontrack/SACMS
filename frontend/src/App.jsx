@@ -1,9 +1,11 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
 import ProtectedRoute from './routes/ProtectedRoute';
 import MainLayout from './layouts/MainLayout';
+import { onAccessDenied } from './services/api';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
@@ -47,12 +49,24 @@ import InventoryValuation from './pages/InventoryValuation';
 
 const qc = new QueryClient();
 
+// Shows a clear access-denied page for 403 responses without ending the session.
+function AccessDeniedListener() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    return onAccessDenied((msg) => {
+      navigate(`/unauthorized?m=${encodeURIComponent(msg)}`, { replace: true });
+    });
+  }, [navigate]);
+  return null;
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={qc}>
       <LanguageProvider>
       <AuthProvider>
         <BrowserRouter>
+          <AccessDeniedListener />
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />

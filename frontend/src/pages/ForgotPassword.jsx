@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../services/api';
 
 export default function ForgotPassword() {
@@ -27,6 +28,7 @@ export default function ForgotPassword() {
           <input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="Email" className="w-full border rounded px-3 py-2" />
           <button disabled={loading} className="w-full bg-[#173D2A] text-white py-2 rounded">{loading?'Sending...':'Send Reset Link'}</button>
         </form>
+        <p className="text-sm text-center text-gray-500 mt-4"><Link to="/login" className="text-[#2E7D32] underline">Back to sign in</Link></p>
       </div>
     </div>
   );

@@ -25,15 +25,19 @@ public class BusinessService : IBusinessService
 
     private static BusinessType ParseType(string s) => Enum.TryParse<BusinessType>(s, true, out var t) ? t : BusinessType.Other;
 
-    public async Task<BusinessProfileDto?> GetProfileAsync()
+    public async Task<BusinessProfileDto?> GetProfileAsync(Guid? businessId = null)
     {
-        var p = await _db.BusinessProfiles.FirstOrDefaultAsync();
+        var q = _db.BusinessProfiles.AsQueryable();
+        if (businessId.HasValue) q = q.Where(x => x.Id == businessId.Value);
+        var p = await q.FirstOrDefaultAsync();
         return p == null ? null : Map(p);
     }
 
-    public async Task<BusinessProfileDto> UpsertProfileAsync(UpsertBusinessProfileRequest r)
+    public async Task<BusinessProfileDto> UpsertProfileAsync(UpsertBusinessProfileRequest r, Guid? businessId = null)
     {
-        var p = await _db.BusinessProfiles.FirstOrDefaultAsync();
+        var p = businessId.HasValue
+            ? await _db.BusinessProfiles.FirstOrDefaultAsync(x => x.Id == businessId.Value)
+            : await _db.BusinessProfiles.FirstOrDefaultAsync();
         if (p == null)
         {
             p = new BusinessProfile();

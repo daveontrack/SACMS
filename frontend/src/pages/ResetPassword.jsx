@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
 
 export default function ResetPassword() {
@@ -20,6 +20,7 @@ export default function ResetPassword() {
 
   const submit = async (e) => {
     e.preventDefault(); setLoading(true); setErr(''); setMsg('');
+    if (password.length < 8) { setErr('Password must be at least 8 characters.'); setLoading(false); return; }
     if (password !== confirm) { setErr('Passwords do not match'); setLoading(false); return; }
     try {
       await api.post('/auth/reset-password', { email, token, newPassword: password });
@@ -40,8 +41,9 @@ export default function ResetPassword() {
           <input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="Email" className="w-full border rounded px-3 py-2" />
           <input type="password" value={password} onChange={e=>setPassword(e.target.value)} required placeholder="New password" className="w-full border rounded px-3 py-2" />
           <input type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} required placeholder="Confirm new password" className="w-full border rounded px-3 py-2" />
-          <button disabled={loading} className="w-full bg-[#173D2A] text-white py-2 rounded">{loading?'Resetting...':'Reset Password'}</button>
+          <button disabled={loading} className="w-full bg-[#173D2A] text-white py-2 rounded disabled:opacity-50">{loading?'Resetting...':'Reset Password'}</button>
         </form>
+        <p className="text-sm text-center text-gray-500 mt-4"><Link to="/login" className="text-[#2E7D32] underline">Back to sign in</Link></p>
       </div>
     </div>
   );

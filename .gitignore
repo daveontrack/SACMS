@@ -15,4 +15,5 @@ frontend/.env.local
 *.log
 .DS_Store
 .env
+.env.example
 !.env.example

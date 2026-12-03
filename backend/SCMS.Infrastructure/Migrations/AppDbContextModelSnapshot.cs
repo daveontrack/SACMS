@@ -450,6 +450,9 @@ namespace SCMS.Infrastructure.Migrations
                     b.Property<string>("RegistrationNumber")
                         .HasColumnType("text");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<string>("StreetOrBuilding")
                         .HasColumnType("text");
 
